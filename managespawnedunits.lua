@@ -18,11 +18,6 @@ function ManageSpawnedUnits:spawn_unit(unit_id, align_obj_name, unit)
 
 	self._unit:link(Idstring(align_obj_name), spawn_unit, spawn_unit:orientation_object():name())
 
-	local contour_ext = self._unit:contour()
-	if contour_ext then
-		contour_ext:add_child_unit(spawn_unit)
-	end
-
 	spawn_unit:set_visible(self._visibility_state)
 
 	local unit_entry = {
@@ -35,3 +30,15 @@ function ManageSpawnedUnits:spawn_unit(unit_id, align_obj_name, unit)
 		managers.network:session():send_to_peers_synched("sync_unit_spawn", self._unit, spawn_unit, align_obj_name, unit_id, "spawn_manager")
 	end
 end
+
+Hooks:PostHook(ManageSpawnedUnits, "spawn_and_link_unit", "smooth_contours_spawn_and_link_unit", function(self, joint_table, unit_id)
+	local unit_info = self._spawned_units and self._spawned_units[unit_id]
+	if not unit_info then
+		return
+	end
+
+	local contour_ext = self._unit:contour()
+	if contour_ext then
+		contour_ext:add_child_unit(unit_info.unit)
+	end
+end)

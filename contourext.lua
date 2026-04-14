@@ -83,12 +83,12 @@ function ContourExt:_remove(index, sync, is_element)
 	if #self._contour_list == 1 then
 		self:_set_allow_occlusion(true)
 
-		if not was_swap then
+		if was_swap then
+			self._last_opacity = nil
+		else
 			self:_upd_opacity(0)
 		end
 	end
-
-	self._last_opacity = nil
 
 	table.remove(self._contour_list, index)
 
